@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Player settings
+let player = new THREE.Object3D();
+scene.add(player);
+
+// Simple ground
+let geometry = new THREE.BoxGeometry(100, 1, 100);
+let material = new THREE.MeshBasicMaterial({color: 0x00ff00});
+let ground = new THREE.Mesh(geometry, material);
+ground.position.y = -1;
+scene.add(ground);
+
+// Camera follows player
+player.add(camera);
+camera.position.y = 2;
+camera.position.z = 5;
+
+// Movement
+let keys = {};
+document.addEventListener('keydown', (e) => keys[e.key] = true);
+document.addEventListener('keyup', (e) => keys[e.key] = false);
+
+function animate() {
+    requestAnimationFrame(animate);
+    
+    // Move player
+    if(keys['w']) player.position.z -= 0.1;
+    if(keys['s']) player.position.z += 0.1;
+    if(keys['a']) player.position.x -= 0.1;
+    if(keys['d']) player.position.x += 0.1;
+
+    renderer.render(scene, camera);
+}
+animate();
+
+let quests = [{name: "Find the key", done: false}];
+
+function checkQuest() {
+    if(player.position.distanceTo(key.position) < 1) {
+        quests[0].done = true;
+        console.log("Quest completed!");
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Horror Jump Scare</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; }
+</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.156.0/build/three.module.js';
+
+// ===== Scene Setup =====
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// ===== Player =====
+const player = new THREE.Object3D();
+scene.add(player);
+player.add(camera);
+camera.position.y = 2;
+camera.position.z = 5;
+
+// ===== Ground =====
+const groundGeo = new THREE.BoxGeometry(50, 1, 50);
+const groundMat = new THREE.MeshBasicMaterial({color: 0x111111});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.position.y = -1;
+scene.add(ground);
+
+// ===== Movement =====
+const keys = {};
+document.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
+document.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+
+function movePlayer() {
+    const speed = 0.1;
+    if(keys['w']) player.position.z -= speed;
+    if(keys['s']) player.position.z += speed;
+    if(keys['a']) player.position.x -= speed;
+    if(keys['d']) player.position.x += speed;
+}
+
+// ===== Jump Scare =====
+const scareGeo = new THREE.BoxGeometry(1,1,1);
+const scareMat = new THREE.MeshBasicMaterial({color: 0xff0000});
+const scare = new THREE.Mesh(scareGeo, scareMat);
+scare.position.set(0, 1, -10);
+scene.add(scare);
+
+let scareTriggered = false;
+function checkScare() {
+    const distance = player.position.distanceTo(scare.position);
+    if(distance < 2 && !scareTriggered) {
+        alert("JUMPSCARE! 👻");  // Simple pop-up jump scare
+        scareTriggered = true;
+    }
+}
+
+// ===== Lighting (for subtle horror feel) =====
+const light = new THREE.PointLight(0xffffff, 1, 100);
+light.position.set(0, 10, 0);
+scene.add(light);
+
+// ===== Animation Loop =====
+function animate() {
+    requestAnimationFrame(animate);
+    movePlayer();
+    checkScare();
+    renderer.render(scene, camera);
+}
+animate();
+
+// ===== Handle Window Resize =====
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
